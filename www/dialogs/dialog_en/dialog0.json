@@ -1,0 +1,39 @@
+{
+  "intro0": [
+    {"text": "Welcome back.", "emotion": "Welcoming.png"},
+    {"text": "Today we will learn the first concept in programming, which is printing.", "emotion": "itsMe.png"},
+    {"text": "But before that, let me introduce you to the room.", "emotion": "pinter.png"},
+    {"text": "In the middle, you see the command input area; here you will write the code.", "emotion": "standing.png"},
+    {"text": "And you will see its effect in the small window below, which is called the 'console'.", "emotion": "standing.png"},
+    {"text": "However, that won't happen unless you click 'Run'.", "emotion": "but.png"},
+    {"text": "And remember this point because for some reason many beginners forget to click it.", "emotion": "standing.png"},
+    {"text": "And finally, after making sure your answer is correct, click continue.", "emotion": "pinter.png"},
+    {"text": "Well, good, let's return to our topic.", "emotion": "togather.png"},
+    {"text": "To print anything in JavaScript, we write the following syntax:", "emotion": "standing.png"},
+    {"text": "console.log('The thing you want to write, for example, your name');", "emotion": "but.png"},
+    {"text": "And pay close attention, you must put the text between these quotation marks '...'", "emotion": "focus.png"},
+    {"text": "Now, try writing console.log('hello') and don't forget to click run.", "emotion": "but.png"}
+  ],
+  "intro1": [
+    {"text": "Good, try writing console.log('Ben').", "emotion": "togather.png"}
+  ],
+  "intro2": [
+    {"text": "Now I will test you to see if you remember the syntax.", "emotion": "focus.png"},
+    {"text": "Try to print this sentence: hello World i am good.", "emotion": "but.png"}
+  ],
+  "intro3": [
+    {"text": "Well, excellent. I don't know whether you answered all the questions correctly or not,", "emotion": "togather.png"},
+    {"text": "but the most important thing is that you finished the lesson.", "emotion": "standing.png"},
+    {"text": "Since you are here, I want to explain something important about computers.", "emotion": "pinter.png"},
+    {"text": "You will always find me taking advantage of the end of the session to explain different things about computers or even other topics, so pay close attention to this.", "emotion": "standing.png"},
+    {"text": "Computers are very stupid machines.", "emotion": "pinter.png"},
+    {"text": "Yes, they do nothing unless you command them to.", "emotion": "focus.png"},
+    {"text": "Let me give you an example: suppose I asked you to bring me water.", "emotion": "but.png"},
+    {"text": "You would bring me a cup filled with water, right? And that is the logical thing.", "emotion": "pinter.png"},
+    {"text": "Imagine if we asked a computer to do the same thing.", "emotion": "iHaveAquition.png"},
+    {"text": "In your opinion, what would it do?", "emotion": "focus.png"},
+    {"text": "It would literally bring you water without a cup, why? Because you didn't specify where to put the water, isn't that so?", "emotion": "standing.png"},
+    {"text": "The computer will take your request literally. Do you understand? You didn't command it to put the water in a cup, so it won't do it.", "emotion": "dontWory.png"},
+    {"text": "So remember this sentence well: 'The computer does nothing you haven't commanded it to do.'", "emotion": "but.png"}
+  ]
+}

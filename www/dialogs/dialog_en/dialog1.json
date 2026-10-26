@@ -1,0 +1,38 @@
+{
+  "intro0": [
+  {"text": "Welcome back, it's good to see you.", "emotion": "Welcoming.png"},
+  {"text": "Are you ready to learn something new?", "emotion": "but.png"},
+  {"text": "Something tells me you answered no.", "emotion": "standing.png"},
+  {"text": "Just kidding! In this session, I will explain the most important concept in programming, and literally no project is without it.", "emotion": "togather.png"},
+  {"text": "Which is variables, or whatever you call them in your language.", "emotion": "pinter.png"},
+  {"text": "Variables are simply a way to store information in the computer.", "emotion": "standing.png"},
+  {"text": "Let me explain it to you in a simpler way.", "emotion": "focus.png"},
+  {"text": "I don't know your academic level, but do you remember when the math teacher used to say 'Let's assume x = 5' or 'Consider y = a certain number'?", "emotion": "anythin.png"},
+  {"text": "Don't worry, I won't drag you into any math equations.", "emotion": "dontWory.png"},
+  {"text": "...", "emotion": "so.png"},
+  {"text": "Instead, I'll drag you into something harder.", "emotion": "nothin.png"},
+  {"text": "Anyway, the exact same concept exists in JavaScript.", "emotion": "pinter.png"},
+  {"text": "And it is written like this: let x = 5.", "emotion": "but.png"},
+  {"text": "let is the keyword that lets JavaScript know that this is a variable.", "emotion": "standing.png"},
+  {"text": "x is the name of the variable, and it doesn't have to be x; you can name it anything you want, but under certain conditions I will tell you about later.", "emotion": "but.png"},
+  {"text": "And finally, the value of the variable in our case is 5, but you can make it any value you want, also under certain conditions.", "emotion": "standing.png"},
+  {"text": "I will tell you about them later too.", "emotion": "pinter.png"},
+  {"text": "And now let's apply what we said: to write a variable, we first write let, then its name like x for example, then its value like 5 for example.", "emotion": "standing.png"},
+  {"text": "Go ahead and write: let x = 5;", "emotion": "togather.png"}
+  ],
+  "intro1": [
+     {"text": "Good, now write something closer to logic, like let age = 20.", "emotion": "but.png"}
+  ],
+  "intro2": [
+    {"text": "Brilliant, I'm not sure if you answered correctly, but what I am sure of is that you clicked run and nothing appeared in the console.", "emotion": "good.png"},
+  {"text": "Well, do you remember what I said last session about the computer not doing anything you haven't commanded it to do?", "emotion": "standing.png"},
+  {"text": "Well, this is a clear example of what I was talking about.", "emotion": "pinter.png"},
+  {"text": "You didn't command it to print anything for you, did you?", "emotion": "focus.png"},
+  {"text": "You just told it that age = 20.", "emotion": "pinter.png"},
+  {"text": "But you didn't tell it what to do with such information.", "emotion": "pinter.png"},
+  {"text": "Is the picture clear? Don't worry, I will show you in upcoming lessons what you need to do with variables,", "emotion": "nothin.png"},
+  {"text": "and how to print, perform arithmetic operations, and so on.", "emotion": "standing.png"},
+  {"text": "And thus you have finished your second session.", "emotion": "togather.png"},
+  {"text": "See you later, my friend.", "emotion": "Welcoming.png"}
+  ]
+}

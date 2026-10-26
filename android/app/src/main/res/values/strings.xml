@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">codeNest</string>
+    <string name="title_activity_main">codeNest</string>
+    <string name="package_name">com.null.codenest</string>
+    <string name="custom_url_scheme">com.null.codenest</string>
+</resources>
