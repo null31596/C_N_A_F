@@ -14,10 +14,21 @@
 
     <title>CodeNest</title>
     <style>
+          :root {
+            --cy: 50vh;
+            /* مجموعة الشخصية + مربع الحوار ارتفاعها الكلي ~368px؛ نضعها حول منتصف الشاشة */
+            --char-top: max(0px, calc(var(--cy) - 100px));
+            --dialog-top: max(168px, calc(var(--cy) - 16px));
+        }
+         @supports (height: 100dvh) {
+            :root {
+                --cy: 50dvh;
+            }
+        }
         * {
             margin: 0;
             padding: 0;
-            outline: 2px red sold;
+            outline: 2px red soid;
         }
 
         #stage {
@@ -29,6 +40,7 @@
             justify-content: center;
             position: relative;
             flex-direction: column;
+            overflow: hidden;
 
 
         }
@@ -241,30 +253,33 @@
         }
 
         .character_box {
-            width: 150px;
+             width: 150px;
             height: 250px;
-
-            position: absolute;
-            top: 100%;
+            top: 100vh;
+            left: 50%;
+            transform: translateX(-50%);
+            position: fixed;
+            
         }
 
-        .character_box.animation {
-            width: 250px;
+      .character_box.animation {
+           width: 250px;
             height: 250px;
             z-index: 1;
-            position: absolute;
-            top: 100%;
+            position: fixed;
+            top: 100vh;
+            left: 50%;
+            transform: translateX(-50%);
             animation: move 1s forwards;
-            margin: auto;
         }
 
         @keyframes move {
             0% {
-                top: 100%;
+                top: 100vh;
             }
 
             100% {
-                top: 40%;
+                top: var(--char-top);
             }
         }
 
@@ -280,7 +295,7 @@
         .character_dialog.animation {
             color: black;
             width: 300px;
-            height: 150px;
+            height: 200px;
 
             position: absolute;
             top: 63%;

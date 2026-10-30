@@ -519,7 +519,7 @@ if (!window.bodyClickAdded) {
 }
 
 function changCharater(clickNum) {
-    document.querySelector('.character_box img').src = '../character/' + dialog[currentStage][clickNum].emotion;
+    document.querySelector('.character_box img').src = './character/' + dialog[currentStage][clickNum].emotion;
 
 }
 

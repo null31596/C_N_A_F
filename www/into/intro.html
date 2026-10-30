@@ -41,7 +41,7 @@
             justify-content: center;
             position: absolute;
             top: 100%;
-            display: none;
+            display: flex;
         }
 
         .character_box.animation {
@@ -71,7 +71,7 @@
             position: absolute;
             top: 100%;
             color: black;
-            display: none;
+            display: flex;
 
         }
 
@@ -98,8 +98,8 @@
         }
 
         .character_pargraphe {
-            height: 100%;
-            width: 100%;
+            height: 98%;
+            width: 98%;
             z-index: 3;
             position: absolute;
             padding: 10px;
@@ -196,7 +196,8 @@
     </div>
 </body>
 <script>
-    let dialog = ['مرحبا واهلا بك في النسخة التجريبية الاولى من codeNest',
+    let dialog = [
+        'مرحبا واهلا بك في النسخة التجريبية الاولى من codeNest',
         'انا Null, مؤسس هذا النظام، و وظيفتي هي ارشادك في رحلتك هذه ، ',
         'وقد تسال نفسك الان اي رحلة هذه',
         'حسنا وظيفتي الأساسية هي تعليمك البرمجة ، وكيف تصبح مبرمجا ',
@@ -207,37 +208,61 @@
         'و مبدئيا سأعلمك لغة برمجة تسمى Java Script، هي نفس اللغة التي بني بها ما تراه الان',
         'مستقبلا ستستطيع اختيار اللغة التى تريد',
         'لكن بما أن هذه نسخة تجريبية فالاهم أن تصلك الفكرة',
-        ' حسنا لا اريد أن أطيل اكثر في المقدمة ، لنبدأ']
+        ' حسنا لا اريد أن أطيل اكثر في المقدمة ، لنبدأ'
+    ];
+
+    let charaterImg = [
+        'Welcoming.png', 'itsMe.png', 'but.png', 'focus.png',
+        'anythin.png', 'standing.png', 'pinter.png', 'nothin.png',
+        'but.png', 'standing.png', 'standing.png', 'standing.png'
+    ];
 
     let text = '';
     let index = 0;
     const speed = 20;
-    let clickNum = 0;
+    let currentIndex = 0;
+    let isTyping = false;
+    let typingTimer = null;
     let endOfAnim = false;
+
     let character_box = document.querySelector('.character_box');
     let dialog_box = document.querySelector('.character_pargraphe');
     let character_dialog = document.querySelector('.character_dialog');
+    let lang_container = document.getElementById("lan_container");
+    let char_container = document.querySelector(".container");
 
 
     document.getElementById('body').addEventListener('click', function () {
-        clickNum++;
-        typeWriter(clickNum);
-        changCharater(clickNum);
+        if (lang_container.style.display !== 'none') return;
 
-        if (clickNum === dialog.length) {
-            endOfAnim = true;
-            stopCharacterMove();
+        if (isTyping) {
+            clearTimeout(typingTimer);
+            dialog_box.innerHTML = text;
+            isTyping = false;
+        } else {
+            currentIndex++;
+            if (currentIndex < dialog.length) {
+                typeWriter(currentIndex);
+                changCharater(currentIndex);
+            } else {
+                endOfAnim = true;
+                stopCharacterMove();
+            }
         }
     });
 
-    function changCharater(clickNum) {
-        document.querySelector('.character_box img').src = '../character/' + charaterImg[clickNum];
+    function changCharater(num) {
+        let imgElement = document.querySelector('.character_box img');
+        if (imgElement && charaterImg[num]) {
+            imgElement.src = '../character/' + charaterImg[num];
+        }
     }
 
-    function typeWriter(clickNum) {
-        text = dialog[clickNum] + ' ';
+    function typeWriter(num) {
+        text = dialog[num] + ' ';
         index = 0;
         dialog_box.innerHTML = "";
+        isTyping = true;
         writeChar();
     }
 
@@ -245,42 +270,60 @@
         if (index < text.length) {
             dialog_box.innerHTML += text.charAt(index);
             index++;
-            setTimeout(writeChar, speed);
+            typingTimer = setTimeout(writeChar, speed);
+        } else {
+            isTyping = false;
         }
     }
-
 
     function characterMove() {
-        if (!endOfAnim) {
-            character_box.classList.add('animation');
-            character_dialog.classList.add('animation');
-        }
+        character_box.classList.add('animation');
+        character_dialog.classList.add('animation');
+        character_dialog.style.display = 'flex';
     }
-
 
     function stopCharacterMove() {
         character_box.classList.remove('animation');
         character_dialog.classList.remove('animation');
-
         window.location.href = "../index.html";
     }
-    window.onload = function () {
-        typeWriter(0);
-    };
-    characterMove();
 
-    var lang_container = document.getElementById("lan_container")
     function selctLangaug(lang) {
+        if (lang === 'en') {
+            dialog = [
+                "Hello and welcome to the first trial version of CodeNest,",
+                "I am Null, the founder of this system, and my job is to guide you on this journey,",
+                "and you might be asking yourself right now, what journey is this?",
+                "Well, my primary job is to teach you programming, and how to become a programmer,",
+                "and who knows, we might benefit from competencies like yours.",
+                "It's supposed that I take your name now and the field you want to enter,",
+                "whether it's web development, desktop applications, games, and others,",
+                "but since this is a trial version, there's no need for that.",
+                "And initially, I will teach you a programming language called JavaScript, which is the same language used to build what you see right now.",
+                "In the future, you will be able to choose the language you want,",
+                "but since this is a trial version, the most important thing is that the idea gets across.",
+                "Well, I don't want to drag out the introduction any longer, let's begin."
+            ]
+        }
         lang_container.style.display = 'none';
+        char_container.style.display = 'flex';
+
+        characterMove();
+
+        setTimeout(function () {
+            currentIndex = 0;
+            typeWriter(currentIndex);
+            changCharater(currentIndex);
+        }, 0);
+
         fetch('/api/user/lang', {
             method: 'POST',
             headers: {
                 'content-type': 'application/json'
             },
-            body:JSON.stringify({lang})
-        })
+            body: JSON.stringify({ lang })
+        });
     }
-
 </script>
 
 </html>
