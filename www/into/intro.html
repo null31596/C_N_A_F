@@ -7,6 +7,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>codeNest intro</title>
     <style>
+           :root {
+            --cy: 50vh;
+            /* مجموعة الشخصية + مربع الحوار ارتفاعها الكلي ~368px؛ نضعها حول منتصف الشاشة */
+            --char-top: max(0px, calc(var(--cy) - 100px));
+            --dialog-top: max(168px, calc(var(--cy) - 16px));
+        }
+         @supports (height: 100dvh) {
+            :root {
+                --cy: 50dvh;
+            }
+        }
         * {
             margin: 0;
             padding: 0;
@@ -36,31 +47,33 @@
         }
 
         .character_box {
-            width: 150px;
+             width: 150px;
             height: 250px;
-            justify-content: center;
-            position: absolute;
-            top: 100%;
-            display: flex;
+            top: 100vh;
+            left: 50%;
+            transform: translateX(-50%);
+            position: fixed;
+            
         }
 
-        .character_box.animation {
-            display: flex;
-            width: 300px;
-            height: 300px;
-
-            position: absolute;
-            top: 100%;
+      .character_box.animation {
+           width: 250px;
+            height: 250px;
+            z-index: 1;
+            position: fixed;
+            top: 100vh;
+            left: 50%;
+            transform: translateX(-50%);
             animation: move 1s forwards;
         }
 
         @keyframes move {
             0% {
-                top: 100%;
+                top: 100vh;
             }
 
             100% {
-                top: 40%;
+                top: var(--char-top);
             }
         }
 
