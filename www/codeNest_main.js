@@ -213,8 +213,8 @@ const checkLevels = () => {
 
 
                         if (statusValue === 'open') {
-                            levelAll[idx].style.backgroundColor = ' rgb(0, 138, 18)';
-                            levelAll[idx].style.borderColor = ' rgb(3, 99, 16)';
+                            levelAll[idx].style.backgroundColor = ' rgb(125, 128, 126)';
+                            levelAll[idx].style.borderColor = ' rgb(98, 102, 98)';
                             levelAll[idx].addEventListener('click', () => {
                                 fetch('/api/last/level/id')
                                     .then(response => response.json())

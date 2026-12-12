@@ -1,0 +1,48 @@
+[{
+    "level0": {
+        "question0": " جرب كتابته  console.log('hello')",
+        "question1": " جرب كتابته  console.log('Ben')",
+        "question2": " جرب طباعه 'hello World i am  good'",
+        "question3": ""
+    },
+    "level1": {
+        "question0": "  اكتب; let x =5",
+        "question1": " اكتب; let age = 20;",
+        "question2": ""
+    },
+    "level2": {
+        "question0": ""
+        
+    },
+    "level3": {
+        "question0": "اكتب; let name = 'Bob'",
+        "question1": "اكتب; let country = \"Swaziland\"",
+        "question2": ""
+    },
+    "level4": {
+        "question0": "اكتب; console.log(3 + 3)",
+        "question1": "اكتب; let x = 5; let y = 7; console.log(x * y)",
+        "question2": "xوy اطبع قسمه 12 / 4 على شكل متغيرات",
+        "question3": "xوy اطبع قسمه 45-100 على شكل متغيرات",
+        "question4": "اكتب; let x = 'Text'; let y = 1; console.log(x + y)",
+        "question5": ""
+    },
+    "level5": {
+        "question0": "اكتب; let num = Math.round(5.76); console.log(num)",
+        "question1": "اكتب; let x = 4.2; let num = Math.round(x); console.log(num)",
+        "question2": "اكتب; console.log(Math.ceil(1.0000001))",
+        "question3": "اكتب; let r = Math.floor(4.9999999); console.log(r)",
+        "question4": ""
+    },
+    "level6": {
+        "question0": "استخدم الدالة لإيجاد القيمة الكبرى؛ let x = Math.max(5, 2, 10, -3); console.log(x)",
+        "question1": "استخرج القيمة الكبرى؛ let y = Math.max(5, 2, 10, -3); console.log(y)",
+        "question2": "ولّد قيمة عشوائية؛ console.log(Math.random())",
+        "question3": "اطبع أصغر رقم بين 7 و -2 و 50",
+        "question4": "اطبع أكبر رقم بين 3 و 99 و -55",
+        "question5": "اطبع رقماً عشوائياً بين 0 و 5",
+        "question6": "جرب كتابته  console.log('hello')",
+        "question7": "اطبع رقماً عشوائياً بين 10 و 20",
+        "question8": ""
+    }
+}]

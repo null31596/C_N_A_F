@@ -1,0 +1,47 @@
+[{
+    "level0": {
+        "question0": "Try writing: console.log('hello')",
+        "question1": "Try writing: console.log('Ben')",
+        "question2": "Try printing: 'hello World i am good'",
+        "question3": ""
+    },
+    "level1": {
+        "question0": "Write: let x = 5;",
+        "question1": "Write: let age = 20;",
+        "question2": ""
+    },
+    "level2": {
+        "question0": ""
+    },
+    "level3": {
+        "question0": "Write: let name = 'Bob'",
+        "question1": "Write: let country = \"Swaziland\"",
+        "question2": ""
+    },
+    "level4": {
+        "question0": "Write: console.log(3 + 3)",
+        "question1": "Write: let x = 5; let y = 7; console.log(x * y)",
+        "question2": "Using variables x and y, print the division of 12 by 4",
+        "question3": "Using variables x and y, print the subtraction of 45 - 100",
+        "question4": "Write: let x = 'Text'; let y = 1; console.log(x + y)",
+        "question5": ""
+    },
+    "level5": {
+        "question0": "Write: let num = Math.round(5.76); console.log(num)",
+        "question1": "Write: let x = 4.2; let num = Math.round(x); console.log(num)",
+        "question2": "Write: console.log(Math.ceil(1.0000001))",
+        "question3": "Write: let r = Math.floor(4.9999999); console.log(r)",
+        "question4": ""
+    },
+    "level6": {
+        "question0": "Use the function to find the largest value: let x = Math.max(5, 2, 10, -3); console.log(x)",
+        "question1": "Get the largest value: let y = Math.max(5, 2, 10, -3); console.log(y)",
+        "question2": "Generate a random value: console.log(Math.random())",
+        "question3": "Print the smallest number among 7, -2, and 50",
+        "question4": "Print the largest number among 3, 99, and -55",
+        "question5": "Print a random number between 0 and 5",
+        "question6": "Try writing: console.log('hello')",
+        "question7": "Print a random number between 10 and 20",
+        "question8": ""
+    }
+}]

@@ -14,6 +14,17 @@
 (function () {
   'use strict';
 
+  /* التفعيل داخل تطبيق Capacitor (أندرويد) أو عند فتح الملفات مباشرة فقط.
+     عند التشغيل مع خادم Express (مثل http://localhost:3000) لا يفعل هذا الملف
+     شيئاً، فتصل الطلبات إلى seting.js كما هي. */
+  var isNative = !!(window.Capacitor &&
+    typeof window.Capacitor.isNativePlatform === 'function' &&
+    window.Capacitor.isNativePlatform());
+  var isAppOrigin = location.protocol === 'file:' ||
+    location.protocol === 'capacitor:' ||
+    (location.protocol === 'https:' && location.hostname === 'localhost' && !location.port);
+  if (!isNative && !isAppOrigin && !window.CODENEST_FORCE_SHIM) return;
+
   var origFetch = window.fetch.bind(window);
   var BASE = new URL('.', document.currentScript.src).href;
   var SECTION = 'section0';
@@ -106,8 +117,18 @@
   };
 
   routes['GET /api/last/level'] = async function () {
+    var u = await getUser();
     var c = await currentLevel();
-    return json(c.stages.map(function (s) { return s.question; }));
+    var q = null;
+    try { q = await loadStatic('question/question_' + u[0].lang + '.json'); } catch (e) { q = null; }
+    var lvl = q && q[0] && q[0]['level' + c.n];
+    if (!lvl) {
+      /* احتياط: إن لم يوجد ملف الأسئلة نستخدم حقل question القديم داخل ملف المستوى */
+      return json(c.stages.map(function (s) { return s.question; }));
+    }
+    var out = [];
+    for (var i = 0; i < Object.keys(lvl).length; i++) out.push(lvl['question' + i]);
+    return json(out);
   };
   routes['GET /api/last/level/id'] = async function () {
     return json([await lastIdx()]);
@@ -228,6 +249,10 @@
     u[0].lang = b.lang;
     store('user', u);
     return ok();
+  };
+  routes['GET /api/content/lang'] = async function () {
+    var u = await getUser();
+    return json(await loadStatic('dialogs/dialog_' + u[0].lang + '/content.json'));
   };
   routes['GET /api/character/dialog'] = async function () {
     var u = await getUser();
