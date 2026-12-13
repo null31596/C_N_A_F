@@ -63,7 +63,7 @@ if (!fs.existsSync('./data.json')) {
 }
 
 let JSONImportData = require('./data.json');
-let JSONImportDataUser = require('./dataUser.json');
+//let JSONImportDataUser = require('./dataUser.json');
 
 
 
@@ -74,16 +74,27 @@ app.use(express.json());
 const cors = require('cors');
 const { request } = require('http');
 const console = require('console');
+const { json } = require('stream/consumers');
 app.use(cors({ origin: '*' }))
 const USER_FILE = 'dataUser.json';
 const readUser = () => JSON.parse(fs.readFileSync(USER_FILE, 'utf-8'));
 const writeUser = (data) => fs.writeFileSync(USER_FILE, JSON.stringify(data, null, 1), 'utf-8');
 
+function getStage() {
+  const user = JSON.parse(fs.readFileSync(path.join(__dirname, USER_FILE), 'utf-8'))
+  const levelLast = user[0].lastLevel.lastLevelIdx
+  const stagePath = path.join(__dirname, 'levels', `level${levelLast}.json`)
+  const dataStage = JSON.parse(fs.readFileSync(stagePath, 'utf-8'))
+
+  return { user, levelLast, stagePath, dataStage };
+}
+
 app.get('/', (request, response) => {
   response.sendFile(path.join(__dirname, 'CodeNest.html'))
 })
 const sectionName = 'section0';
-const lastIdx = JSONImportDataUser[0].lastLevel.lastLevelIdx;
+const lastIdx = getStage()
+
 
 for (let i = 0; i < lastIdx; i++) {
   const levelName = 'level' + i;
@@ -142,19 +153,23 @@ app.get('/api/completion/opened', (request, response) => {
 // satage server
 app.get('/api/last/level', (request, response) => {
   try {
-
-    const JSONImportDataUser = JSON.parse(fs.readFileSync('dataUser.json', 'utf-8'));
-    const levelLast = JSONImportDataUser[0].lastLevel.lastLevelIdx;
-    const dataStage = 'levels/level' + levelLast + '.json';
-    const JSONImportDataStage = JSON.parse(fs.readFileSync(dataStage, 'utf-8'));
-
+    const { user, levelLast, stagePath, dataStage } = getStage()
+    let lang = user[0].lang
+    const questionPath = path.join(__dirname, 'question', `question_${lang}.json`)
+    let getQuestion = JSON.parse(fs.readFileSync(questionPath, 'utf-8'))
     let stageQuestion = []
+    let questionLevel = 'level' + user[0].lastLevel.lastLevelIdx
 
-    for (let i = 0; i < JSONImportDataStage.length; i++) {
-      stageQuestion.push(JSONImportDataStage[i].question);
+    
 
-
+    for (let i = 0; i < Object.keys(getQuestion[0][questionLevel]).length; i++) {
+      let questionid = 'question'+i;
+      stageQuestion.push(getQuestion[0][questionLevel][questionid])
+     
     }
+
+
+//console.log(stageQuestion)
     response.json(stageQuestion);
   } catch (err) {
     response.status(500).json({ error: err.message });
@@ -170,19 +185,20 @@ app.get('/api/last/level/id', (request, response) => {
 })
 app.get('/api/comletionStage', (request, response) => {
   try {
-    const JSONImportDataUser = JSON.parse(fs.readFileSync('dataUser.json', 'utf-8'));
-    const levelLast = JSONImportDataUser[0]?.lastLevel?.lastLevelIdx;
+    const { levelLast, stagePath, dataStage } = getStage()
+
+
     if (levelLast === undefined) {
       throw new Error('lastLevelIdx is missing in dataUser.json');
     }
-    const dataStage = 'levels/level' + levelLast + '.json';
-    if (!fs.existsSync(dataStage)) {
+
+    if (!fs.existsSync(stagePath)) {
       throw new Error(`File not found: ${dataStage}`);
     }
-    const JSONImportDataStage = JSON.parse(fs.readFileSync(dataStage, 'utf-8'));
+
     let completionStage = []
-    for (let i = 0; i < JSONImportDataStage.length; i++) {
-      completionStage.push(JSONImportDataStage[i].completionStage);
+    for (let i = 0; i < dataStage.length; i++) {
+      completionStage.push(dataStage[i].completionStage);
 
     }
     response.json(completionStage);
@@ -191,56 +207,54 @@ app.get('/api/comletionStage', (request, response) => {
   }
 })
 app.post('/api/user/answer', (request, response) => {
-  const JSONImportDataUser = JSON.parse(fs.readFileSync('dataUser.json', 'utf-8'));
-  const levelLast = JSONImportDataUser[0].lastLevel.lastLevelIdx;
-  const dataStage = 'levels/level' + levelLast + '.json';
+  const { stagePath, dataStage } = getStage()
   const userAnswer = request.body;
-  const JSONImportDataStageUpdate = JSON.parse(fs.readFileSync(dataStage, 'utf-8'));
   let nextIdx = 0;
-  for (let i = 0; i < JSONImportDataStageUpdate.length; i++) {
-    if (!JSONImportDataStageUpdate[i].completionStage) {
+  for (let i = 0; i < dataStage.length; i++) {
+    if (!dataStage[i].completionStage) {
       nextIdx = i;
       break;
     }
   }
-  if (JSONImportDataStageUpdate[nextIdx].completionStage) {
+  if (dataStage[nextIdx].completionStage) {
     return response.json({ message: 'كل المراحل مكتملة!' });
   }
-  JSONImportDataStageUpdate[nextIdx].userAnswerDetect = userAnswer;
-  fs.writeFileSync(dataStage, JSON.stringify(JSONImportDataStageUpdate, null, 1), 'utf-8')
+  dataStage[nextIdx].userAnswerDetect = userAnswer;
+  fs.writeFileSync(stagePath, JSON.stringify(dataStage, null, 1), 'utf-8')
   response.sendStatus(200)
 })
 app.post('/api/answer/correction', (request, response) => {
+  const { user, levelLast, stagePath, dataStage } = getStage()
+
   const correctAnswer = request.body.correctIdx
   const JSONImportDataUser = JSON.parse(fs.readFileSync('dataUser.json', 'utf-8'));
-  const levelLast = JSONImportDataUser[0].lastLevel.lastLevelIdx;
+
   const levelIdx = levelLast;
-  const lastLevelName = 'levels/level' + levelLast;
-  const dataStage = 'levels/level' + levelLast + '.json';
-  const JSONImportDataStageUpdate = JSON.parse(fs.readFileSync(dataStage, 'utf-8'));
+
+  //const JSONImportDataStageUpdate = JSON.parse(fs.readFileSync(dataStage, 'utf-8'));
   let nextIdx = 0;
-  for (let i = 0; i < JSONImportDataStageUpdate.length; i++) {
-    if (!JSONImportDataStageUpdate[i].completionStage) {
+  for (let i = 0; i < dataStage.length; i++) {
+    if (!dataStage[i].completionStage) {
       nextIdx = i;
       break;
     }
   }
-  if (JSONImportDataStageUpdate[nextIdx].completionStage) {
+  if (dataStage[nextIdx].completionStage) {
     return response.json({ message: 'كل المراحل مكتملة!' });
   }
-  JSONImportDataStageUpdate[nextIdx].correction = correctAnswer;
-  fs.writeFileSync(dataStage, JSON.stringify(JSONImportDataStageUpdate, null, 1), 'utf-8')
-  if (JSONImportDataStageUpdate[nextIdx].correction === 'correct') {
+  dataStage[nextIdx].correction = correctAnswer;
+  fs.writeFileSync(stagePath, JSON.stringify(dataStage, null, 1), 'utf-8')
+  if (dataStage[nextIdx].correction === 'correct') {
 
-    if (nextIdx === JSONImportDataStageUpdate.length - 1) {
+    if (nextIdx === dataStage.length - 1) {
 
-      JSONImportDataStageUpdate[nextIdx].completionStage = true;
+      dataStage[nextIdx].completionStage = true;
       JSONImportData[0]['section0'][levelIdx]['level' + levelIdx].progress = true;
 
 
       JSONImportDataUser[0].lastLevel.lastLevelIdx = JSONImportDataUser[0].lastLevel.lastLevelIdx + 1;
       let newLevelIdx = JSONImportDataUser[0].lastLevel.lastLevelIdx;
-      console.log('--/--')
+
       if (JSONImportData[0]['section0'][newLevelIdx]) {
         JSONImportData[0]['section0'][newLevelIdx]['level' + newLevelIdx].status = 'open';
       }
@@ -250,41 +264,41 @@ app.post('/api/answer/correction', (request, response) => {
       fs.writeFileSync('dataUser.json', JSON.stringify(JSONImportDataUser, null, 1), 'utf-8');
 
     } else {
-      JSONImportDataStageUpdate[nextIdx].completionStage = true;
+      dataStage[nextIdx].completionStage = true;
 
     }
   }
-  fs.writeFileSync(dataStage, JSON.stringify(JSONImportDataStageUpdate, null, 1), 'utf-8')
+  fs.writeFileSync(stagePath, JSON.stringify(dataStage, null, 1), 'utf-8')
   response.sendStatus(200)
 
 
 })
 app.post('/api/answer/uncorrection', (request, response) => {
   try {
+    const { levelLast, stagePath, dataStage } = getStage()
+
     const uncorrectAnswer = request.body.correctIdx;
     const JSONImportDataUser = JSON.parse(fs.readFileSync('dataUser.json', 'utf-8'));
-    const levelLast = JSONImportDataUser[0]?.lastLevel?.lastLevelIdx;
+
     if (levelLast === undefined) throw new Error('lastLevelIdx is missing');
-    const dataStage = 'levels/level' + levelLast + '.json';
-    if (!fs.existsSync(dataStage)) throw new Error(`File not found: ${dataStage}`);
-    const JSONImportDataStageUpdate = JSON.parse(fs.readFileSync(dataStage, 'utf-8'));
+    if (!fs.existsSync(stagePath)) throw new Error(`File not found: ${stagePath}`);
     let nextIdx = 0;
-    for (let i = 0; i < JSONImportDataStageUpdate.length; i++) {
-      if (!JSONImportDataStageUpdate[i].completionStage) {
+    for (let i = 0; i < dataStage.length; i++) {
+      if (!dataStage[i].completionStage) {
         nextIdx = i;
         break;
       }
     }
-    if (!Array.isArray(JSONImportDataStageUpdate) || !JSONImportDataStageUpdate[nextIdx]) throw new Error('Stage data missing');
-    if (JSONImportDataStageUpdate[nextIdx].completionStage) {
+    if (!Array.isArray(dataStage) || !dataStage[nextIdx]) throw new Error('Stage data missing');
+    if (dataStage[nextIdx].completionStage) {
       return response.json({ message: 'كل المراحل مكتملة!' });
     }
-    JSONImportDataStageUpdate[nextIdx].correction = uncorrectAnswer;
-    fs.writeFileSync(dataStage, JSON.stringify(JSONImportDataStageUpdate, null, 1), 'utf-8');
-    if (JSONImportDataStageUpdate[nextIdx].correction === 'uncorrect') {
-      JSONImportDataStageUpdate[nextIdx].completionStage = false;
+    dataStage[nextIdx].correction = uncorrectAnswer;
+    fs.writeFileSync(stagePath, JSON.stringify(dataStage, null, 1), 'utf-8');
+    if (dataStage[nextIdx].correction === 'uncorrect') {
+      dataStage[nextIdx].completionStage = false;
     }
-    fs.writeFileSync(dataStage, JSON.stringify(JSONImportDataStageUpdate, null, 1), 'utf-8')
+    fs.writeFileSync(stagePath, JSON.stringify(dataStage, null, 1), 'utf-8')
     response.sendStatus(200);
   } catch (err) {
 
@@ -350,12 +364,10 @@ app.post('/api/open/one/level/in/sectionSelected', (request, response) => {
 
 app.get('/api/test/info', async (request, response) => {
   try {
+    const { user, levelLast, stagePath, dataStage } = getStage()
     let info = [];
     const JSONImportDataUser = JSON.parse(fs.readFileSync('dataUser.json', 'utf-8'));
-    const levelLast = JSONImportDataUser[0].lastLevel.lastLevelIdx;
-    const dataStage = 'levels/level' + levelLast + '.json';
-    const JSONImportDataStageUpdate = JSON.parse(fs.readFileSync(dataStage, 'utf-8'));
-    info.push(JSONImportDataUser, levelLast, dataStage, JSONImportDataStageUpdate);
+    info.push(JSONImportDataUser, levelLast, stagePath, dataStage);
     response.json(info);
   } catch (err) {
     response.status(500).json({ error: err.message });
@@ -363,34 +375,36 @@ app.get('/api/test/info', async (request, response) => {
 });
 app.get('/api/answer/editor', (req, response) => {
   try {
+    const { levelLast, stagePath, dataStage } = getStage()
+
     const answerEditor = [];
-    const JSONImportDataUser = JSON.parse(fs.readFileSync('dataUser.json', 'utf-8'));
-    const levelLast = JSONImportDataUser[0]?.lastLevel?.lastLevelIdx;
+
     if (levelLast === undefined) {
       throw new Error('lastLevelIdx is missing in dataUser.json');
     }
-    const stageFilePath = `levels/level${levelLast}.json`;
-    if (!fs.existsSync(stageFilePath)) {
-      throw new Error(`File not found: ${stageFilePath}`);
+
+    if (!fs.existsSync(stagePath)) {
+      throw new Error(`File not found: ${stagePath}`);
     }
-    const JSONImportDataStageUpdate = JSON.parse(fs.readFileSync(stageFilePath, 'utf-8'));
     let nextIdx = 0;
-    for (let i = 0; i < JSONImportDataStageUpdate.length; i++) {
-      if (!JSONImportDataStageUpdate[i].completionStage) {
+    for (let i = 0; i < dataStage.length; i++) {
+      if (!dataStage[i].completionStage) {
         nextIdx = i;
         break;
       }
     }
-    if (JSONImportDataStageUpdate[nextIdx].completionStage) {
+    if (dataStage[nextIdx].completionStage) {
       return response.json({ message: 'كل المراحل مكتملة!' });
     }
-    if (!Array.isArray(JSONImportDataStageUpdate) || !JSONImportDataStageUpdate[nextIdx]) {
+    if (!Array.isArray(dataStage) || !dataStage[nextIdx]) {
       throw new Error('Stage data is missing or not an array');
     }
-    if (typeof JSONImportDataStageUpdate[nextIdx].correctAnswerEditor === 'undefined') {
+    if (typeof dataStage[nextIdx].correctAnswerEditor === 'undefined') {
       throw new Error('correctAnswerEditor is missing in stage data');
     }
-    answerEditor.push(JSONImportDataStageUpdate[nextIdx].correctAnswerEditor);
+    answerEditor.push(dataStage[nextIdx].correctAnswerEditor);
+    console.log(answerEditor)
+
     response.json(answerEditor);
   } catch (err) {
     response.status(500).json({ error: err.message });
@@ -399,35 +413,35 @@ app.get('/api/answer/editor', (req, response) => {
 
 
 app.get('/api/comparaition/correct/answer', (request, response) => {
+  const { user, levelLast, stagePath, dataStage } = getStage()
+
   try {
     const correctAnswerConsoleArr = [];
-    const JSONImportDataUser = JSON.parse(fs.readFileSync('dataUser.json', 'utf-8'));
-    const levelLast = JSONImportDataUser[0]?.lastLevel?.lastLevelIdx;
     if (levelLast === undefined) {
       throw new Error('lastLevelIdx is missing in dataUser.json');
     }
-    const dataStage = 'levels/level' + levelLast + '.json';
-    if (!fs.existsSync(dataStage)) {
-      throw new Error(`File not found: ${dataStage}`);
+
+    if (!fs.existsSync(stagePath)) {
+      throw new Error(`File not found: ${stagePath}`);
     }
-    const JSONImportDataStageUpdate = JSON.parse(fs.readFileSync(dataStage, 'utf-8'));
+
     let nextIdx = 0;
-    for (let i = 0; i < JSONImportDataStageUpdate.length; i++) {
-      if (!JSONImportDataStageUpdate[i].completionStage) {
+    for (let i = 0; i < dataStage.length; i++) {
+      if (!dataStage[i].completionStage) {
         nextIdx = i;
         break;
       }
     }
-    if (JSONImportDataStageUpdate[nextIdx].completionStage) {
+    if (dataStage[nextIdx].completionStage) {
       return response.json({ message: 'ALL LEVELS IS COMPLETED!' });
     }
-    if (!Array.isArray(JSONImportDataStageUpdate) || !JSONImportDataStageUpdate[nextIdx]) {
+    if (!Array.isArray(dataStage) || !dataStage[nextIdx]) {
       throw new Error('Stage data is missing or not an array');
     }
-    if (typeof JSONImportDataStageUpdate[nextIdx].correctAnswerConsole === 'undefined') {
+    if (typeof dataStage[nextIdx].correctAnswerConsole === 'undefined') {
       throw new Error('correctAnswerConsole is missing in stage data');
     }
-    correctAnswerConsoleArr.push(JSONImportDataStageUpdate[nextIdx].correctAnswerConsole);
+    correctAnswerConsoleArr.push(dataStage[nextIdx].correctAnswerConsole);
     response.json(correctAnswerConsoleArr);
   } catch (err) {
     console.error('Error in /api/comparaition/correct/answer:', err.message);
@@ -436,29 +450,29 @@ app.get('/api/comparaition/correct/answer', (request, response) => {
 });
 
 app.get('/api/comparaition/user', (request, response) => {
+  const { user, levelLast, stagePath, dataStage } = getStage()
+
   try {
     const userAnswerArr = [];
     const JSONImportDataUser = JSON.parse(fs.readFileSync('dataUser.json', 'utf-8'));
-    const levelLast = JSONImportDataUser[0]?.lastLevel?.lastLevelIdx;
     if (levelLast === undefined) {
       throw new Error('lastLevelIdx is missing in dataUser.json');
     }
-    const dataStage = 'levels/level' + levelLast + '.json';
-    if (!fs.existsSync(dataStage)) {
-      throw new Error(`File not found: ${dataStage}`);
+    if (!fs.existsSync(stagePath)) {
+      throw new Error(`File not found: ${stagePath}`);
     }
-    const JSONImportDataStageUpdate = JSON.parse(fs.readFileSync(dataStage, 'utf-8'));
+
     let nextIdx = 0;
-    for (let i = 0; i < JSONImportDataStageUpdate.length; i++) {
-      if (!JSONImportDataStageUpdate[i].completionStage) {
+    for (let i = 0; i < dataStage.length; i++) {
+      if (!dataStage[i].completionStage) {
         nextIdx = i;
         break;
       }
     }
-    if (JSONImportDataStageUpdate[nextIdx].completionStage) {
+    if (dataStage[nextIdx].completionStage) {
       return response.json({ message: 'كل المراحل مكتملة!' });
     }
-    const userAnswerDetect = JSONImportDataStageUpdate[nextIdx]?.userAnswerDetect;
+    const userAnswerDetect = dataStage[nextIdx]?.userAnswerDetect;
     if (!userAnswerDetect || userAnswerDetect.userAnswer === undefined) {
       userAnswerArr.push(null);
     } else {
@@ -471,13 +485,20 @@ app.get('/api/comparaition/user', (request, response) => {
   }
 });
 app.get('/api/next/level/completionStage', (request, response) => {
+  const { user, levelLast, stagePath, dataStage } = getStage()
+
   let comletionStageArr = []
-  const JSONImportDataUser = JSON.parse(fs.readFileSync('dataUser.json', 'utf-8'));
-  const levelLast = JSONImportDataUser[0].lastLevel.lastLevelIdx;
-  const dataStage = 'levels/level' + levelLast + '.json';
-  const JSONImportDataStageUpdate = JSON.parse(fs.readFileSync(dataStage, 'utf-8'));
-  comletionStageArr.push(JSONImportDataStageUpdate[JSONImportDataStageUpdate.length - 1].completionStage)
+
+  comletionStageArr.push(dataStage[dataStage.length - 1].completionStage)
   response.json(comletionStageArr)
+})
+app.get('/api/content/lang', (request, response) => {
+  const user = readUser()
+  let lang = user[0].lang
+  let content_lang = `dialogs/dialog_${lang}/content.json`
+  const JSONImportDataContentlang = JSON.parse(fs.readFileSync(content_lang, 'utf-8'))
+  response.json(JSONImportDataContentlang)
+
 })
 app.post('/api/user/lang', (request, response) => {
   const user = readUser();
@@ -486,35 +507,38 @@ app.post('/api/user/lang', (request, response) => {
   response.sendStatus(200)
 })
 app.get('/api/character/dialog', (request, response) => {
-  let dialog = []
-   const user = readUser();
-  let lang = user[0].lang;
-  const levelLast = JSONImportDataUser[0].lastLevel.lastLevelIdx;
-  const dataDialog = `dialogs/dialog_${lang}/dialog` + levelLast + '.json';
+  const { user, levelLast, stagePath, dataStage } = getStage()
 
- console.log(dataDialog);
+  let dialog = []
+  //const user = readUser();
+  let lang = user[0].lang;
+  //const levelLast = JSONImportDataUser[0].lastLevel.lastLevelIdx;
+  const dataDialog = path.join(__dirname, 'dialogs', `dialog_${lang}`, `dialog${levelLast}.json`);
+
   const JSONImportDataDialog = JSON.parse(fs.readFileSync(dataDialog, 'utf-8'));
-  const dataStage = 'levels/level' + levelLast + '.json';
-  const JSONImportDataStage = JSON.parse(fs.readFileSync(dataStage, 'utf-8'));
-  for (let i = 0; i < JSONImportDataStage.length; i++) {
+  for (let i = 0; i < dataStage.length; i++) {
     let introId = 'intro' + i
     dialog.push(JSONImportDataDialog[introId])
+
   }
+
   response.json(dialog);
+
+
+
 
 })
 app.get('/api/character/img', (request, response) => {
+  const { user, levelLast, stagePath, dataStage } = getStage()
+
   let characterimg = []
-  const lang = JSONImportDataUser[0].lang;
-  const levelLast = JSONImportDataUser[0].lastLevel.lastLevelIdx;
+  const lang = user[0].lang;
   const dataDialog = `dialogs/dialog_${lang}/dialog` + levelLast + '.json';
   const JSONImportDataDialog = JSON.parse(fs.readFileSync(dataDialog, 'utf-8'));
-  const dataStage = 'levels/level' + levelLast + '.json';
-  const JSONImportDataStage = JSON.parse(fs.readFileSync(dataStage, 'utf-8'));
-  for (let i = 0; i < JSONImportDataStage.length; i++) {
-    const stageId = JSONImportDataStage[i].stageId;
+  for (let i = 0; i < dataStage.length; i++) {
+    const stageId = dataStage[i].stageId;
     let introId = 'intro' + i
-    const dialogArr = JSONImportDataDialog[introId];
+    const dialogArr = dataStage[introId];
     if (Array.isArray(dialogArr)) {
       dialogArr.forEach(item => {
         //console.log(item.emotion);
@@ -548,14 +572,10 @@ app.get('/api/character/img', (request, response) => {
 //})
 
 app.get('/api/character/cutSeen', (request, response) => {
+  const { user, levelLast, stagePath, dataStage } = getStage()
   let cutseenArr = []
-  const JSONImportDataUser = JSON.parse(fs.readFileSync('dataUser.json', 'utf-8'));
-  const levelLast = JSONImportDataUser[0].lastLevel.lastLevelIdx;
-  const lastLevelName = 'levels/level' + levelLast;
-  const dataStage = 'levels/level' + levelLast + '.json';
-  const JSONImportDataStageUpdate = JSON.parse(fs.readFileSync(dataStage, 'utf-8'));
-  for (let i = 0; i < JSONImportDataStageUpdate.length; i++) {
-    cutseenArr.push(JSONImportDataStageUpdate[i].cutSeen)
+  for (let i = 0; i < dataStage.length; i++) {
+    cutseenArr.push(dataStage[i].cutSeen)
 
   }
 
@@ -563,9 +583,10 @@ app.get('/api/character/cutSeen', (request, response) => {
 })
 
 app.get('/api/robyCode', (request, response) => {
+  const { user } = getStage()
   let robyArr = [];
   const sectionName = 'section0';
-  const lastIdx = JSONImportDataUser[0].lastLevel.lastLevelIdx;
+  const lastIdx = user[0].lastLevel.lastLevelIdx;
 
   for (let i = 0; i <= lastIdx; i++) {
     const levelName = 'level' + i;
@@ -582,15 +603,17 @@ app.post('/api/store/roby', (request, response) => {
   response.sendStatus(200);
 })
 app.get('/api/roby/show', (request, response) => {
+  const { user } = getStage()
   let getRoby = [];
-  let totalRoby = JSONImportDataUser[0].roby;
+  let totalRoby = user[0].roby;
   getRoby.push(totalRoby);
   response.json(getRoby);
 })
 app.get('/api/XP', (request, response) => {
+  const { user } = getStage()
   const XPArr = [];
   const sectionName = 'section0';
-  const lastIdx = JSONImportDataUser[0].lastLevel.lastLevelIdx;
+  const lastIdx = user[0].lastLevel.lastLevelIdx;
   for (let i = 0; i <= lastIdx; i++) {
     const levelName = 'level' + i;
     let XP = JSONImportData[0][sectionName][i][levelName].xpAcquired;
@@ -608,13 +631,10 @@ app.post('/api/store/XP', (request, response) => {
 
 })
 app.get('/api/level/id', (request, response) => {
+  const { user, levelLast, stagePath, dataStage } = getStage()
   const arr_ID = [];
-  const JSONImportDataUser = JSON.parse(fs.readFileSync('dataUser.json', 'utf-8'));
-  const levelLast = JSONImportDataUser[0].lastLevel.lastLevelIdx;
-  const dataStage = 'levels/level' + levelLast + '.json';
-  const JSONImportDataStage = JSON.parse(fs.readFileSync(dataStage, 'utf-8'));
-  for (let i = 0; i < JSONImportDataStage.length; i++) {
-    arr_ID.push(JSONImportDataStage[i].stageId);
+  for (let i = 0; i < dataStage.length; i++) {
+    arr_ID.push(dataStage[i].stageId);
     // console.log(arr_ID);
 
   }
@@ -639,9 +659,10 @@ app.get('/api/user/LV/show', (request, response) => {
 })
 
 app.get('/api/RP', (request, response) => {
+  const { user } = getStage()
   let RP_Arr = []
   const sectionName = 'section0';
-  const lastIdx = JSONImportDataUser[0].lastLevel.lastLevelIdx;
+  const lastIdx = user[0].lastLevel.lastLevelIdx;
   for (let i = 0; i <= lastIdx; i++) {
     const levelName = 'level' + i;
     let RP = JSONImportData[0][sectionName][i][levelName].RP;
