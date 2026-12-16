@@ -26,7 +26,7 @@ jobs:
     - name: Find project folder and build
       run: |
         echo "=== Searching for project folder containing package.json ==="
-        PKG_PATH=$(find . -name "package.json" ! -path "./www*" -print -quit)
+        PKG_PATH=$(find . -name "package.json" ! -path "./www*" ! -path "*/node_modules*" -print -quit)
         
         if [ -z "$PKG_PATH" ]; then
           echo "Error: package.json not found anywhere in the repository!"
@@ -43,13 +43,16 @@ jobs:
         echo "=== Regenerating Android platform cleanly ==="
         rm -rf android
         npx cap add android
+        
+        echo "=== Generating custom app icons ==="
+        npx @capacitor/assets generate
+        
         npx cap sync android
         
         echo "=== Building Debug APK ==="
         cd android
         chmod +x gradlew
         ./gradlew assembleDebug
-
     - name: Upload APK artifact
       uses: actions/upload-artifact@v4
       with:
