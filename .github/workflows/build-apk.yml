@@ -27,32 +27,63 @@ jobs:
       run: |
         echo "=== Searching for project folder containing package.json ==="
         PKG_PATH=$(find . -name "package.json" ! -path "./www*" ! -path "*/node_modules*" -print -quit)
-        
+
         if [ -z "$PKG_PATH" ]; then
           echo "Error: package.json not found anywhere in the repository!"
           exit 1
         fi
-        
+
         PROJECT_DIR=$(dirname "$PKG_PATH")
         echo "Found project directory at: $PROJECT_DIR"
         cd "$PROJECT_DIR"
-        
+
         echo "=== Installing dependencies ==="
         npm install
-        
+        npm install --save-dev @capacitor/assets
+
         echo "=== Regenerating Android platform cleanly ==="
         rm -rf android
         npx cap add android
-        
-        echo "=== Generating custom app icons ==="
-        npx @capacitor/assets generate
-        
+
+        echo "=== Checking icon source files ==="
+        # المجلد يجب أن يكون بجانب package.json وباسم assets (أو resources)
+        SRC_DIR=""
+        [ -d assets ] && SRC_DIR="assets"
+        [ -z "$SRC_DIR" ] && [ -d resources ] && SRC_DIR="resources"
+
+        if [ -z "$SRC_DIR" ]; then
+          echo "ERROR: no 'assets' folder found next to package.json (in $(pwd))."
+          echo "Create assets/ and put your icon there (see README below)."
+          echo "Folders here:"; ls -la
+          exit 1
+        fi
+
+        echo "Files in $SRC_DIR/:"
+        ls -la "$SRC_DIR"
+
+        if ! ls "$SRC_DIR"/logo.* "$SRC_DIR"/icon.* "$SRC_DIR"/icon-only.* >/dev/null 2>&1; then
+          echo "ERROR: no icon source found in $SRC_DIR/."
+          echo "Expected one of: logo.png, icon.png, or icon-only.png (+ icon-foreground.png, icon-background.png)"
+          exit 1
+        fi
+
+        echo "=== Generating app icons ==="
+        npx capacitor-assets generate --android \
+          --iconBackgroundColor '#ffffff' \
+          --iconBackgroundColorDark '#111111' \
+          --splashBackgroundColor '#ffffff' \
+          --splashBackgroundColorDark '#111111'
+
+        echo "=== Generated launcher icons ==="
+        find android/app/src/main/res -name "ic_launcher*" | sort
+
         npx cap sync android
-        
+
         echo "=== Building Debug APK ==="
         cd android
         chmod +x gradlew
         ./gradlew assembleDebug
+
     - name: Upload APK artifact
       uses: actions/upload-artifact@v4
       with:
