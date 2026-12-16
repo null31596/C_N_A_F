@@ -5,6 +5,8 @@
 
 
 
+
+
 let levelNum = 7
 
 let dataLevels = []
@@ -206,43 +208,46 @@ const checkLevels = () => {
     fetch('/api/levels')
         .then(response => response.json())
         .then(status => {
-            
-                    status.forEach((statusValue, idx) => {
-                        var levelAll = document.querySelectorAll('.level');
-                        const sectionIdx = Math.floor(idx / 9);
+
+            status.forEach((statusValue, idx) => {
+                var levelAll = document.querySelectorAll('.level');
+                const sectionIdx = Math.floor(idx / 9);
 
 
-                        if (statusValue === 'open') {
-                            levelAll[idx].style.backgroundColor = ' rgb(125, 128, 126)';
-                            levelAll[idx].style.borderColor = ' rgb(98, 102, 98)';
-                            levelAll[idx].addEventListener('click', () => {
-                                fetch('/api/last/level/id')
-                                    .then(response => response.json())
-                                    .then(lastLevelId => {
-                                        if (navigator.onLine) {
-                                           
-                                            if (idx === lastLevelId[0]) {
-                                            
-                                            window.location.href = 'stage.html'
-                                        } else {
-                                          
-                                        }
-                                        } else {
-                                           alert('البرنامج غير متصل بالإنترنت');
-                                           
-                                        }
-                                       
+                if (statusValue === 'open') {
+                    levelAll[idx].style.background =  'linear-gradient(160deg, #4cc341, #265d20)';
+                    levelAll[idx].style.boxShadow = ' 0 6px 0 #1d470a, 0 10px 24px rgba(79, 237, 58, 0.4)'
+                    levelAll[idx].style.backgroundColor = ' rgb(21, 21, 21)';
+                    levelAll[idx].style.borderColor = '  rgb(18, 119, 18)';
+    
+                    levelAll[idx].addEventListener('click', () => {
+                        fetch('/api/last/level/id')
+                            .then(response => response.json())
+                            .then(lastLevelId => {
+                               /* if (navigator.onLine) {
+
+                                    if (idx === lastLevelId[0]) {*/
+
+                                        window.location.href = 'stage.html'
+                                   /* } else {
+
+                                    }
+                                } else {
+                                    alert('البرنامج غير متصل بالإنترنت');
+
+                                }*/
 
 
-                                    })
 
                             })
-                           
-                        } else if (statusValue === 'locked') {
-                            //levelAll[idx].style.backgroundColor = 'red';
-                        }
-                    });
-                
+
+                    })
+
+                } else if (statusValue === 'locked') {
+                    //levelAll[idx].style.backgroundColor = 'red';
+                }
+            });
+
         });
 }
 
@@ -254,7 +259,7 @@ checkLevels();
 
 function clickLevel(e) {
     var id = e.target.id;
-    
+
 
 }
 const checkProgress = (id) => {
@@ -354,25 +359,25 @@ const oneLevels = (id) => {
 
 const changeSituation = (id) => {
 
-   
 
-            let idx = parseInt(id.replace('level', ''));
-            let sectionIdx = Math.floor(idx / levelNum);
-            var nextLevelIdx = idx
-            fetch('/api/comletion/update', {
-                method: 'POST',
-                headers: {
-                    'content-type': 'application/json'
-                },
-                body: JSON.stringify({
-                    completion: true,
-                    sectionIndexSituation: Math.floor(nextLevelIdx / levelNum),
 
-                })
+    let idx = parseInt(id.replace('level', ''));
+    let sectionIdx = Math.floor(idx / levelNum);
+    var nextLevelIdx = idx
+    fetch('/api/comletion/update', {
+        method: 'POST',
+        headers: {
+            'content-type': 'application/json'
+        },
+        body: JSON.stringify({
+            completion: true,
+            sectionIndexSituation: Math.floor(nextLevelIdx / levelNum),
 
-            })
+        })
 
-        
+    })
+
+
 
 }
 
@@ -386,28 +391,28 @@ const openSection = (id) => {
                     .then(response => response.json())
                     .then(_status => {
 
-                                let idx = parseInt(id.replace('level', ''))
-                                let sectionIdx = Math.floor(idx / levelNum);
+                        let idx = parseInt(id.replace('level', ''))
+                        let sectionIdx = Math.floor(idx / levelNum);
 
-                                if (completionValue === true) {
-                                    fetch('/api/open/one/level/in/sectionSelected', {
-                                        method: 'POST',
-                                        headers: {
-                                            'content-type': 'application/json'
-                                        },
-                                        body: JSON.stringify({
-                                            sectionIndex: sectionIdx + 1,
-                                            levelIndex: idx + 1,
-                                            progress: true,
-                                            status: 'open',
-                                        })
-                                    });
+                        if (completionValue === true) {
+                            fetch('/api/open/one/level/in/sectionSelected', {
+                                method: 'POST',
+                                headers: {
+                                    'content-type': 'application/json'
+                                },
+                                body: JSON.stringify({
+                                    sectionIndex: sectionIdx + 1,
+                                    levelIndex: idx + 1,
+                                    progress: true,
+                                    status: 'open',
+                                })
+                            });
 
-                                    //  openLevels(id)
-                                } else if (completionValue === false) {
-                                   
-                                }
-                            
+                            //  openLevels(id)
+                        } else if (completionValue === false) {
+
+                        }
+
                     })
             })
         })
@@ -427,13 +432,20 @@ openSection()
 //robyshow
 showRoby()
 let robyCodeTotal = document.getElementById("robyCodeTotal");
-function showRoby(){
+function showRoby() {
     fetch('/api/roby/show')
-    .then(response => response.json())
-    .then(totalRoby => {
-       robyCodeTotal.innerHTML = totalRoby;
-    })
+        .then(response => response.json())
+        .then(totalRoby => {
+            robyCodeTotal.innerHTML = totalRoby;
+        })
 }
+// content languag
+fetch('/api/content/lang')
+    .then(request => request.json())
+    .then(content => {
+        document.getElementById('name_of_section').innerHTML = content.name_of_section
+        document.getElementById('definition').innerHTML = content.definition
+    })
 //window.openLevels = openLevels
 window.showRoby = showRoby;
 window.openSection = openSection;
