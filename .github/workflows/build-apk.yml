@@ -61,7 +61,10 @@ jobs:
         echo "Files in $SRC_DIR/:"
         ls -la "$SRC_DIR"
 
-        if ! ls "$SRC_DIR"/logo.* "$SRC_DIR"/icon.* "$SRC_DIR"/icon-only.* >/dev/null 2>&1; then
+        if [ ! -f "$SRC_DIR/logo.png" ] &&
+           [ ! -f "$SRC_DIR/icon.png" ] &&
+           [ ! -f "$SRC_DIR/icon-only.png" ] &&
+           { [ ! -f "$SRC_DIR/icon-foreground.png" ] || [ ! -f "$SRC_DIR/icon-background.png" ]; }; then
           echo "ERROR: no icon source found in $SRC_DIR/."
           echo "Expected one of: logo.png, icon.png, or icon-only.png (+ icon-foreground.png, icon-background.png)"
           exit 1
