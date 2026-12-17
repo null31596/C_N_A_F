@@ -9,86 +9,47 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    - name: Set up JDK 21
-      uses: actions/setup-java@v5
-      with:
-        distribution: 'temurin'
-        java-version: '21'
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
 
-    - name: Setup Node.js 22
-      uses: actions/setup-node@v4
-      with:
-        node-version: '22'
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
-    - name: Find project folder and build
-      run: |
-        echo "=== Searching for project folder containing package.json ==="
-        PKG_PATH=$(find . -name "package.json" ! -path "./www*" ! -path "*/node_modules*" -print -quit)
+      - name: Build Android APK
+        run: |
+          echo "=== Searching for project folder containing package.json ==="
+          PKG_PATH=$(find . -name "package.json" ! -path "./www*" ! -path "*/node_modules*" -print -quit)
 
-        if [ -z "$PKG_PATH" ]; then
-          echo "Error: package.json not found anywhere in the repository!"
-          exit 1
-        fi
+          if [ -z "$PKG_PATH" ]; then
+            echo "Error: package.json not found anywhere in the repository!"
+            exit 1
+          fi
 
-        PROJECT_DIR=$(dirname "$PKG_PATH")
-        echo "Found project directory at: $PROJECT_DIR"
-        cd "$PROJECT_DIR"
+          PROJECT_DIR=$(dirname "$PKG_PATH")
+          echo "Found project directory at: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
 
-        echo "=== Installing dependencies ==="
-        npm install
-        npm install --save-dev @capacitor/assets
+          echo "=== Installing dependencies ==="
+          npm install
 
-        echo "=== Regenerating Android platform cleanly ==="
-        rm -rf android
-        npx cap add android
+          echo "=== Syncing Capacitor with existing android project ==="
+          npx cap sync android
 
-        echo "=== Checking icon source files ==="
-        # المجلد يجب أن يكون بجانب package.json وباسم assets (أو resources)
-        SRC_DIR=""
-        [ -d assets ] && SRC_DIR="assets"
-        [ -z "$SRC_DIR" ] && [ -d resources ] && SRC_DIR="resources"
+          echo "=== Building Debug APK ==="
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-        if [ -z "$SRC_DIR" ]; then
-          echo "ERROR: no 'assets' folder found next to package.json (in $(pwd))."
-          echo "Create assets/ and put your icon there (see README below)."
-          echo "Folders here:"; ls -la
-          exit 1
-        fi
-
-        echo "Files in $SRC_DIR/:"
-        ls -la "$SRC_DIR"
-
-        if [ ! -f "$SRC_DIR/logo.png" ] &&
-           [ ! -f "$SRC_DIR/icon.png" ] &&
-           [ ! -f "$SRC_DIR/icon-only.png" ] &&
-           { [ ! -f "$SRC_DIR/icon-foreground.png" ] || [ ! -f "$SRC_DIR/icon-background.png" ]; }; then
-          echo "ERROR: no icon source found in $SRC_DIR/."
-          echo "Expected one of: logo.png, icon.png, or icon-only.png (+ icon-foreground.png, icon-background.png)"
-          exit 1
-        fi
-
-        echo "=== Generating app icons ==="
-        npx capacitor-assets generate --android \
-          --iconBackgroundColor '#ffffff' \
-          --iconBackgroundColorDark '#111111' \
-          --splashBackgroundColor '#ffffff' \
-          --splashBackgroundColorDark '#111111'
-
-        echo "=== Generated launcher icons ==="
-        find android/app/src/main/res -name "ic_launcher*" | sort
-
-        npx cap sync android
-
-        echo "=== Building Debug APK ==="
-        cd android
-        chmod +x gradlew
-        ./gradlew assembleDebug
-
-    - name: Upload APK artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: app-debug-apk
-        path: '**/build/outputs/apk/debug/app-debug.apk'
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: '**/build/outputs/apk/debug/app-debug.apk'
